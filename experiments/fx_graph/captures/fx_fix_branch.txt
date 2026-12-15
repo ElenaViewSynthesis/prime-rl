@@ -1,0 +1,379 @@
+
+========== Dynamo FX graph (forward, as traced) ==========
+class GraphModule(torch.nn.Module):
+    def forward(self, L_hidden_states_: "f32[1, 8, 256]", L_self_modules_q_proj_parameters_weight_: "f32[256, 256]", L_self_modules_k_proj_parameters_weight_: "f32[128, 256]", L_self_modules_v_proj_parameters_weight_: "f32[128, 256]", L_position_embeddings_0_: "f32[1, 8, 64]", L_position_embeddings_1_: "f32[1, 8, 64]", L_cu_seqlens_: "i32[3]", L_self_modules_o_proj_parameters_weight_: "f32[256, 256]"):
+        l_hidden_states_ = L_hidden_states_
+        l_self_modules_q_proj_parameters_weight_ = L_self_modules_q_proj_parameters_weight_
+        l_self_modules_k_proj_parameters_weight_ = L_self_modules_k_proj_parameters_weight_
+        l_self_modules_v_proj_parameters_weight_ = L_self_modules_v_proj_parameters_weight_
+        l_position_embeddings_0_ = L_position_embeddings_0_
+        l_position_embeddings_1_ = L_position_embeddings_1_
+        l_cu_seqlens_ = L_cu_seqlens_
+        l_self_modules_o_proj_parameters_weight_ = L_self_modules_o_proj_parameters_weight_
+
+        # File: site-packages/torch/nn/modules/linear.py:134 in forward, code: return F.linear(input, self.weight, self.bias)
+        query_states: "f32[1, 8, 256]" = torch._C._nn.linear(l_hidden_states_, l_self_modules_q_proj_parameters_weight_, None);  l_self_modules_q_proj_parameters_weight_ = None
+        key_states: "f32[1, 8, 128]" = torch._C._nn.linear(l_hidden_states_, l_self_modules_k_proj_parameters_weight_, None);  l_self_modules_k_proj_parameters_weight_ = None
+        value_states: "f32[1, 8, 128]" = torch._C._nn.linear(l_hidden_states_, l_self_modules_v_proj_parameters_weight_, None);  l_hidden_states_ = l_self_modules_v_proj_parameters_weight_ = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:587 in forward, code: query_states = query_states.view(hidden_shape)
+        query_states_1: "f32[1, 8, 4, 64]" = query_states.view((1, 8, -1, 64));  query_states = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:588 in forward, code: key_states = key_states.view(hidden_shape)
+        key_states_1: "f32[1, 8, 2, 64]" = key_states.view((1, 8, -1, 64));  key_states = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:589 in forward, code: value_states = value_states.view(hidden_shape)
+        value_states_1: "f32[1, 8, 2, 64]" = value_states.view((1, 8, -1, 64));  value_states = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:595 in forward, code: query_states = query_states.transpose(1, 2)
+        query_states_2: "f32[1, 4, 8, 64]" = query_states_1.transpose(1, 2);  query_states_1 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:596 in forward, code: key_states = key_states.transpose(1, 2)
+        key_states_2: "f32[1, 2, 8, 64]" = key_states_1.transpose(1, 2);  key_states_1 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:597 in forward, code: value_states = value_states.transpose(1, 2)
+        value_states_2: "f32[1, 2, 8, 64]" = value_states_1.transpose(1, 2);  value_states_1 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:103 in apply_rotary_pos_emb, code: cos = cos.unsqueeze(unsqueeze_dim)
+        cos: "f32[1, 1, 8, 64]" = l_position_embeddings_0_.unsqueeze(1);  l_position_embeddings_0_ = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:104 in apply_rotary_pos_emb, code: sin = sin.unsqueeze(unsqueeze_dim)
+        sin: "f32[1, 1, 8, 64]" = l_position_embeddings_1_.unsqueeze(1);  l_position_embeddings_1_ = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:108 in apply_rotary_pos_emb, code: q_rot, q_pass = q[..., :rotary_dim], q[..., rotary_dim:]
+        q_rot: "f32[1, 4, 8, 64]" = query_states_2[(Ellipsis, slice(None, 64, None))]
+        q_pass: "f32[1, 4, 8, 0]" = query_states_2[(Ellipsis, slice(64, None, None))];  query_states_2 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:109 in apply_rotary_pos_emb, code: k_rot, k_pass = k[..., :rotary_dim], k[..., rotary_dim:]
+        k_rot: "f32[1, 2, 8, 64]" = key_states_2[(Ellipsis, slice(None, 64, None))]
+        k_pass: "f32[1, 2, 8, 0]" = key_states_2[(Ellipsis, slice(64, None, None))];  key_states_2 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:112 in apply_rotary_pos_emb, code: q_embed = (q_rot * cos) + (rotate_half(q_rot) * sin)
+        mul: "f32[1, 4, 8, 64]" = q_rot * cos
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:78 in rotate_half, code: x1 = x[..., : x.shape[-1] // 2]
+        x1: "f32[1, 4, 8, 32]" = q_rot[(Ellipsis, slice(None, 32, None))]
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:79 in rotate_half, code: x2 = x[..., x.shape[-1] // 2 :]
+        x2: "f32[1, 4, 8, 32]" = q_rot[(Ellipsis, slice(32, None, None))];  q_rot = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:80 in rotate_half, code: return torch.cat((-x2, x1), dim=-1)
+        neg: "f32[1, 4, 8, 32]" = -x2;  x2 = None
+        cat: "f32[1, 4, 8, 64]" = torch.cat((neg, x1), dim = -1);  neg = x1 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:112 in apply_rotary_pos_emb, code: q_embed = (q_rot * cos) + (rotate_half(q_rot) * sin)
+        mul_1: "f32[1, 4, 8, 64]" = cat * sin;  cat = None
+        q_embed: "f32[1, 4, 8, 64]" = mul + mul_1;  mul = mul_1 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:113 in apply_rotary_pos_emb, code: k_embed = (k_rot * cos) + (rotate_half(k_rot) * sin)
+        mul_2: "f32[1, 2, 8, 64]" = k_rot * cos;  cos = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:78 in rotate_half, code: x1 = x[..., : x.shape[-1] // 2]
+        x1_1: "f32[1, 2, 8, 32]" = k_rot[(Ellipsis, slice(None, 32, None))]
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:79 in rotate_half, code: x2 = x[..., x.shape[-1] // 2 :]
+        x2_1: "f32[1, 2, 8, 32]" = k_rot[(Ellipsis, slice(32, None, None))];  k_rot = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:80 in rotate_half, code: return torch.cat((-x2, x1), dim=-1)
+        neg_1: "f32[1, 2, 8, 32]" = -x2_1;  x2_1 = None
+        cat_1: "f32[1, 2, 8, 64]" = torch.cat((neg_1, x1_1), dim = -1);  neg_1 = x1_1 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:113 in apply_rotary_pos_emb, code: k_embed = (k_rot * cos) + (rotate_half(k_rot) * sin)
+        mul_3: "f32[1, 2, 8, 64]" = cat_1 * sin;  cat_1 = sin = None
+        k_embed: "f32[1, 2, 8, 64]" = mul_2 + mul_3;  mul_2 = mul_3 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:116 in apply_rotary_pos_emb, code: q_embed = torch.cat([q_embed, q_pass], dim=-1)
+        q_embed_1: "f32[1, 4, 8, 64]" = torch.cat([q_embed, q_pass], dim = -1);  q_embed = q_pass = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:117 in apply_rotary_pos_emb, code: k_embed = torch.cat([k_embed, k_pass], dim=-1)
+        k_embed_1: "f32[1, 2, 8, 64]" = torch.cat([k_embed, k_pass], dim = -1);  k_embed = k_pass = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:604 in forward, code: query_states = query_states.transpose(1, 2)
+        query_states_3: "f32[1, 8, 4, 64]" = q_embed_1.transpose(1, 2);  q_embed_1 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:605 in forward, code: key_states = key_states.transpose(1, 2)
+        key_states_3: "f32[1, 8, 2, 64]" = k_embed_1.transpose(1, 2);  k_embed_1 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:606 in forward, code: value_states = value_states.transpose(1, 2)
+        value_states_3: "f32[1, 8, 2, 64]" = value_states_2.transpose(1, 2);  value_states_2 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:608 in forward, code: out = self._compute_attention(query_states[0], key_states[0], value_states[0], cu_seqlens, max_seqlen)
+        getitem_8: "f32[8, 4, 64]" = query_states_3[0];  query_states_3 = None
+        getitem_9: "f32[8, 2, 64]" = key_states_3[0];  key_states_3 = None
+        getitem_10: "f32[8, 2, 64]" = value_states_3[0];  value_states_3 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:185 in flash_attn_4_varlen_op, code: return _flash_attn_4_varlen(
+        flash_attn_4_varlen_default = torch.ops.prime_rl_attn.flash_attn_4_varlen.default(getitem_8, getitem_9, getitem_10, l_cu_seqlens_, l_cu_seqlens_, None, None, True, None, None, 0.125, None);  getitem_8 = getitem_9 = getitem_10 = l_cu_seqlens_ = None
+        out: "f32[8, 4, 64]" = flash_attn_4_varlen_default[0];  flash_attn_4_varlen_default = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:609 in forward, code: attn_output = out.contiguous().view(1, out.shape[0], -1)
+        contiguous: "f32[8, 4, 64]" = out.contiguous();  out = None
+        attn_output: "f32[1, 8, 256]" = contiguous.view(1, 8, -1);  contiguous = None
+
+        # File: site-packages/torch/nn/modules/linear.py:134 in forward, code: return F.linear(input, self.weight, self.bias)
+        attn_output_1: "f32[1, 8, 256]" = torch._C._nn.linear(attn_output, l_self_modules_o_proj_parameters_weight_, None);  attn_output = l_self_modules_o_proj_parameters_weight_ = None
+        return (attn_output_1,)
+
+
+========== AOTAutograd forward graph (ATen ops) ==========
+class GraphModule(torch.nn.Module):
+    def forward(self, primals_1: "f32[1, 8, 256]", primals_2: "f32[256, 256]", primals_3: "f32[128, 256]", primals_4: "f32[128, 256]", primals_5: "f32[1, 8, 64]", primals_6: "f32[1, 8, 64]", primals_7: "i32[3]", primals_8: "f32[256, 256]"):
+        # File: site-packages/torch/nn/modules/linear.py:134 in forward, code: return F.linear(input, self.weight, self.bias)
+        t: "f32[256, 256]" = torch.ops.aten.t.default(primals_2);  primals_2 = None
+        view: "f32[8, 256]" = torch.ops.aten.view.default(primals_1, [8, 256])
+        mm: "f32[8, 256]" = torch.ops.aten.mm.default(view, t)
+        _unsafe_view: "f32[1, 8, 256]" = torch.ops.aten._unsafe_view.default(mm, [1, 8, 256]);  mm = None
+        t_1: "f32[256, 128]" = torch.ops.aten.t.default(primals_3);  primals_3 = None
+        view_1: "f32[8, 256]" = torch.ops.aten.view.default(primals_1, [8, 256])
+        mm_1: "f32[8, 128]" = torch.ops.aten.mm.default(view_1, t_1)
+        _unsafe_view_1: "f32[1, 8, 128]" = torch.ops.aten._unsafe_view.default(mm_1, [1, 8, 128]);  mm_1 = None
+        t_2: "f32[256, 128]" = torch.ops.aten.t.default(primals_4);  primals_4 = None
+        view_2: "f32[8, 256]" = torch.ops.aten.view.default(primals_1, [8, 256]);  primals_1 = None
+        mm_2: "f32[8, 128]" = torch.ops.aten.mm.default(view_2, t_2)
+        _unsafe_view_2: "f32[1, 8, 128]" = torch.ops.aten._unsafe_view.default(mm_2, [1, 8, 128]);  mm_2 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:587 in forward, code: query_states = query_states.view(hidden_shape)
+        view_3: "f32[1, 8, 4, 64]" = torch.ops.aten.view.default(_unsafe_view, [1, 8, -1, 64]);  _unsafe_view = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:588 in forward, code: key_states = key_states.view(hidden_shape)
+        view_4: "f32[1, 8, 2, 64]" = torch.ops.aten.view.default(_unsafe_view_1, [1, 8, -1, 64]);  _unsafe_view_1 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:589 in forward, code: value_states = value_states.view(hidden_shape)
+        view_5: "f32[1, 8, 2, 64]" = torch.ops.aten.view.default(_unsafe_view_2, [1, 8, -1, 64]);  _unsafe_view_2 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:595 in forward, code: query_states = query_states.transpose(1, 2)
+        transpose: "f32[1, 4, 8, 64]" = torch.ops.aten.transpose.int(view_3, 1, 2);  view_3 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:596 in forward, code: key_states = key_states.transpose(1, 2)
+        transpose_1: "f32[1, 2, 8, 64]" = torch.ops.aten.transpose.int(view_4, 1, 2);  view_4 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:597 in forward, code: value_states = value_states.transpose(1, 2)
+        transpose_2: "f32[1, 2, 8, 64]" = torch.ops.aten.transpose.int(view_5, 1, 2);  view_5 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:103 in apply_rotary_pos_emb, code: cos = cos.unsqueeze(unsqueeze_dim)
+        unsqueeze: "f32[1, 1, 8, 64]" = torch.ops.aten.unsqueeze.default(primals_5, 1);  primals_5 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:104 in apply_rotary_pos_emb, code: sin = sin.unsqueeze(unsqueeze_dim)
+        unsqueeze_1: "f32[1, 1, 8, 64]" = torch.ops.aten.unsqueeze.default(primals_6, 1);  primals_6 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:108 in apply_rotary_pos_emb, code: q_rot, q_pass = q[..., :rotary_dim], q[..., rotary_dim:]
+        alias: "f32[1, 4, 8, 64]" = torch.ops.aten.alias.default(transpose)
+        slice_1: "f32[1, 4, 8, 0]" = torch.ops.aten.slice.Tensor(transpose, 3, 64, 9223372036854775807);  transpose = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:109 in apply_rotary_pos_emb, code: k_rot, k_pass = k[..., :rotary_dim], k[..., rotary_dim:]
+        alias_1: "f32[1, 2, 8, 64]" = torch.ops.aten.alias.default(transpose_1)
+        slice_2: "f32[1, 2, 8, 0]" = torch.ops.aten.slice.Tensor(transpose_1, 3, 64, 9223372036854775807);  transpose_1 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:112 in apply_rotary_pos_emb, code: q_embed = (q_rot * cos) + (rotate_half(q_rot) * sin)
+        mul: "f32[1, 4, 8, 64]" = torch.ops.aten.mul.Tensor(alias, unsqueeze)
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:78 in rotate_half, code: x1 = x[..., : x.shape[-1] // 2]
+        slice_3: "f32[1, 4, 8, 32]" = torch.ops.aten.slice.Tensor(alias, 3, 0, 32)
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:79 in rotate_half, code: x2 = x[..., x.shape[-1] // 2 :]
+        slice_4: "f32[1, 4, 8, 32]" = torch.ops.aten.slice.Tensor(alias, 3, 32, 9223372036854775807);  alias = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:80 in rotate_half, code: return torch.cat((-x2, x1), dim=-1)
+        neg: "f32[1, 4, 8, 32]" = torch.ops.aten.neg.default(slice_4);  slice_4 = None
+        cat: "f32[1, 4, 8, 64]" = torch.ops.aten.cat.default([neg, slice_3], -1);  neg = slice_3 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:112 in apply_rotary_pos_emb, code: q_embed = (q_rot * cos) + (rotate_half(q_rot) * sin)
+        mul_1: "f32[1, 4, 8, 64]" = torch.ops.aten.mul.Tensor(cat, unsqueeze_1);  cat = None
+        add: "f32[1, 4, 8, 64]" = torch.ops.aten.add.Tensor(mul, mul_1);  mul = mul_1 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:113 in apply_rotary_pos_emb, code: k_embed = (k_rot * cos) + (rotate_half(k_rot) * sin)
+        mul_2: "f32[1, 2, 8, 64]" = torch.ops.aten.mul.Tensor(alias_1, unsqueeze)
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:78 in rotate_half, code: x1 = x[..., : x.shape[-1] // 2]
+        slice_5: "f32[1, 2, 8, 32]" = torch.ops.aten.slice.Tensor(alias_1, 3, 0, 32)
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:79 in rotate_half, code: x2 = x[..., x.shape[-1] // 2 :]
+        slice_6: "f32[1, 2, 8, 32]" = torch.ops.aten.slice.Tensor(alias_1, 3, 32, 9223372036854775807);  alias_1 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:80 in rotate_half, code: return torch.cat((-x2, x1), dim=-1)
+        neg_1: "f32[1, 2, 8, 32]" = torch.ops.aten.neg.default(slice_6);  slice_6 = None
+        cat_1: "f32[1, 2, 8, 64]" = torch.ops.aten.cat.default([neg_1, slice_5], -1);  neg_1 = slice_5 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:113 in apply_rotary_pos_emb, code: k_embed = (k_rot * cos) + (rotate_half(k_rot) * sin)
+        mul_3: "f32[1, 2, 8, 64]" = torch.ops.aten.mul.Tensor(cat_1, unsqueeze_1);  cat_1 = None
+        add_1: "f32[1, 2, 8, 64]" = torch.ops.aten.add.Tensor(mul_2, mul_3);  mul_2 = mul_3 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:116 in apply_rotary_pos_emb, code: q_embed = torch.cat([q_embed, q_pass], dim=-1)
+        cat_2: "f32[1, 4, 8, 64]" = torch.ops.aten.cat.default([add, slice_1], -1);  add = slice_1 = None
+
+        # File: src/prime_rl/trainer/models/layers/rotary_emb.py:117 in apply_rotary_pos_emb, code: k_embed = torch.cat([k_embed, k_pass], dim=-1)
+        cat_3: "f32[1, 2, 8, 64]" = torch.ops.aten.cat.default([add_1, slice_2], -1);  add_1 = slice_2 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:604 in forward, code: query_states = query_states.transpose(1, 2)
+        transpose_3: "f32[1, 8, 4, 64]" = torch.ops.aten.transpose.int(cat_2, 1, 2);  cat_2 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:605 in forward, code: key_states = key_states.transpose(1, 2)
+        transpose_4: "f32[1, 8, 2, 64]" = torch.ops.aten.transpose.int(cat_3, 1, 2);  cat_3 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:606 in forward, code: value_states = value_states.transpose(1, 2)
+        transpose_5: "f32[1, 8, 2, 64]" = torch.ops.aten.transpose.int(transpose_2, 1, 2);  transpose_2 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:608 in forward, code: out = self._compute_attention(query_states[0], key_states[0], value_states[0], cu_seqlens, max_seqlen)
+        select: "f32[8, 4, 64]" = torch.ops.aten.select.int(transpose_3, 0, 0);  transpose_3 = None
+        select_1: "f32[8, 2, 64]" = torch.ops.aten.select.int(transpose_4, 0, 0);  transpose_4 = None
+        select_2: "f32[8, 2, 64]" = torch.ops.aten.select.int(transpose_5, 0, 0);  transpose_5 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:185 in flash_attn_4_varlen_op, code: return _flash_attn_4_varlen(
+        flash_attn_4_varlen = torch.ops.prime_rl_attn.flash_attn_4_varlen.default(select, select_1, select_2, primals_7, primals_7, None, None, True, None, None, 0.125, None)
+        getitem: "f32[8, 4, 64]" = flash_attn_4_varlen[0]
+        getitem_1: "f32[4, 8]" = flash_attn_4_varlen[1];  flash_attn_4_varlen = None
+        detach: "f32[8, 4, 64]" = torch.ops.aten.detach.default(getitem)
+        detach_1: "f32[4, 8]" = torch.ops.aten.detach.default(getitem_1);  getitem_1 = None
+
+        # File: src/prime_rl/trainer/models/layers/attn.py:609 in forward, code: attn_output = out.contiguous().view(1, out.shape[0], -1)
+        view_6: "f32[1, 8, 256]" = torch.ops.aten.view.default(getitem, [1, 8, -1]);  getitem = None
+
+        # File: site-packages/torch/nn/modules/linear.py:134 in forward, code: return F.linear(input, self.weight, self.bias)
+        t_3: "f32[256, 256]" = torch.ops.aten.t.default(primals_8);  primals_8 = None
+        view_7: "f32[8, 256]" = torch.ops.aten.view.default(view_6, [8, 256]);  view_6 = None
+        mm_3: "f32[8, 256]" = torch.ops.aten.mm.default(view_7, t_3)
+        _unsafe_view_3: "f32[1, 8, 256]" = torch.ops.aten._unsafe_view.default(mm_3, [1, 8, 256]);  mm_3 = None
+        return (_unsafe_view_3, primals_7, t, view, t_1, view_1, t_2, view_2, unsqueeze, unsqueeze_1, select, select_1, select_2, detach, detach_1, t_3, view_7)
+
+
+========== AOTAutograd backward graph (ATen ops) ==========
+class GraphModule(torch.nn.Module):
+    def forward(self, primals_7: "i32[3]", t: "f32[256, 256]", view: "f32[8, 256]", t_1: "f32[256, 128]", view_1: "f32[8, 256]", t_2: "f32[256, 128]", view_2: "f32[8, 256]", unsqueeze: "f32[1, 1, 8, 64]", unsqueeze_1: "f32[1, 1, 8, 64]", select: "f32[8, 4, 64]", select_1: "f32[8, 2, 64]", select_2: "f32[8, 2, 64]", detach: "f32[8, 4, 64]", detach_1: "f32[4, 8]", t_3: "f32[256, 256]", view_7: "f32[8, 256]", tangents_1: "f32[1, 8, 256]"):
+        # Backward of forward node: File: site-packages/torch/nn/modules/linear.py:134 in forward, code: return F.linear(input, self.weight, self.bias)
+        view_8: "f32[8, 256]" = torch.ops.aten.view.default(tangents_1, [8, 256]);  tangents_1 = None
+        t_4: "f32[256, 8]" = torch.ops.aten.t.default(view_8)
+        mm_4: "f32[256, 256]" = torch.ops.aten.mm.default(t_4, view_7);  t_4 = view_7 = None
+        t_5: "f32[256, 256]" = torch.ops.aten.t.default(mm_4);  mm_4 = None
+        t_6: "f32[256, 256]" = torch.ops.aten.t.default(t_3);  t_3 = None
+        mm_5: "f32[8, 256]" = torch.ops.aten.mm.default(view_8, t_6);  view_8 = t_6 = None
+        view_9: "f32[1, 8, 256]" = torch.ops.aten.view.default(mm_5, [1, 8, 256]);  mm_5 = None
+        t_7: "f32[256, 256]" = torch.ops.aten.t.default(t_5);  t_5 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/attn.py:609 in forward, code: attn_output = out.contiguous().view(1, out.shape[0], -1)
+        view_10: "f32[8, 4, 64]" = torch.ops.aten.view.default(view_9, [8, 4, 64]);  view_9 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/attn.py:185 in flash_attn_4_varlen_op, code: return _flash_attn_4_varlen(
+        detach_2: "f32[8, 4, 64]" = torch.ops.aten.detach.default(detach);  detach = None
+        detach_3: "f32[4, 8]" = torch.ops.aten.detach.default(detach_1);  detach_1 = None
+        flash_attn_4_varlen_backward = torch.ops.prime_rl_attn.flash_attn_4_varlen_backward.default(view_10, select, select_1, select_2, detach_2, detach_3, primals_7, primals_7, None, None, True, None, None, 0.125, None);  view_10 = select = select_1 = select_2 = detach_2 = detach_3 = primals_7 = None
+        getitem_2: "f32[8, 4, 64]" = flash_attn_4_varlen_backward[0]
+        getitem_3: "f32[8, 2, 64]" = flash_attn_4_varlen_backward[1]
+        getitem_4: "f32[8, 2, 64]" = flash_attn_4_varlen_backward[2];  flash_attn_4_varlen_backward = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/attn.py:608 in forward, code: out = self._compute_attention(query_states[0], key_states[0], value_states[0], cu_seqlens, max_seqlen)
+        select_backward: "f32[1, 8, 2, 64]" = torch.ops.aten.select_backward.default(getitem_4, [1, 8, 2, 64], 0, 0);  getitem_4 = None
+        select_backward_1: "f32[1, 8, 2, 64]" = torch.ops.aten.select_backward.default(getitem_3, [1, 8, 2, 64], 0, 0);  getitem_3 = None
+        select_backward_2: "f32[1, 8, 4, 64]" = torch.ops.aten.select_backward.default(getitem_2, [1, 8, 4, 64], 0, 0);  getitem_2 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/attn.py:606 in forward, code: value_states = value_states.transpose(1, 2)
+        transpose_6: "f32[1, 2, 8, 64]" = torch.ops.aten.transpose.int(select_backward, 1, 2);  select_backward = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/attn.py:605 in forward, code: key_states = key_states.transpose(1, 2)
+        transpose_7: "f32[1, 2, 8, 64]" = torch.ops.aten.transpose.int(select_backward_1, 1, 2);  select_backward_1 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/attn.py:604 in forward, code: query_states = query_states.transpose(1, 2)
+        transpose_8: "f32[1, 4, 8, 64]" = torch.ops.aten.transpose.int(select_backward_2, 1, 2);  select_backward_2 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/rotary_emb.py:117 in apply_rotary_pos_emb, code: k_embed = torch.cat([k_embed, k_pass], dim=-1)
+        slice_7: "f32[1, 2, 8, 64]" = torch.ops.aten.slice.Tensor(transpose_7, 3, 0, 64)
+        slice_8: "f32[1, 2, 8, 0]" = torch.ops.aten.slice.Tensor(transpose_7, 3, 64, 64);  transpose_7 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/rotary_emb.py:116 in apply_rotary_pos_emb, code: q_embed = torch.cat([q_embed, q_pass], dim=-1)
+        slice_9: "f32[1, 4, 8, 64]" = torch.ops.aten.slice.Tensor(transpose_8, 3, 0, 64)
+        slice_10: "f32[1, 4, 8, 0]" = torch.ops.aten.slice.Tensor(transpose_8, 3, 64, 64);  transpose_8 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/rotary_emb.py:113 in apply_rotary_pos_emb, code: k_embed = (k_rot * cos) + (rotate_half(k_rot) * sin)
+        mul_4: "f32[1, 2, 8, 64]" = torch.ops.aten.mul.Tensor(slice_7, unsqueeze_1)
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/rotary_emb.py:80 in rotate_half, code: return torch.cat((-x2, x1), dim=-1)
+        slice_11: "f32[1, 2, 8, 32]" = torch.ops.aten.slice.Tensor(mul_4, 3, 0, 32)
+        slice_12: "f32[1, 2, 8, 32]" = torch.ops.aten.slice.Tensor(mul_4, 3, 32, 64);  mul_4 = None
+        neg_2: "f32[1, 2, 8, 32]" = torch.ops.aten.neg.default(slice_11);  slice_11 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/rotary_emb.py:79 in rotate_half, code: x2 = x[..., x.shape[-1] // 2 :]
+        slice_backward: "f32[1, 2, 8, 64]" = torch.ops.aten.slice_backward.default(neg_2, [1, 2, 8, 64], 3, 32, 9223372036854775807, 1);  neg_2 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/rotary_emb.py:78 in rotate_half, code: x1 = x[..., : x.shape[-1] // 2]
+        slice_backward_1: "f32[1, 2, 8, 64]" = torch.ops.aten.slice_backward.default(slice_12, [1, 2, 8, 64], 3, 0, 32, 1);  slice_12 = None
+        add_2: "f32[1, 2, 8, 64]" = torch.ops.aten.add.Tensor(slice_backward, slice_backward_1);  slice_backward = slice_backward_1 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/rotary_emb.py:113 in apply_rotary_pos_emb, code: k_embed = (k_rot * cos) + (rotate_half(k_rot) * sin)
+        mul_5: "f32[1, 2, 8, 64]" = torch.ops.aten.mul.Tensor(slice_7, unsqueeze);  slice_7 = None
+        add_3: "f32[1, 2, 8, 64]" = torch.ops.aten.add.Tensor(add_2, mul_5);  add_2 = mul_5 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/rotary_emb.py:112 in apply_rotary_pos_emb, code: q_embed = (q_rot * cos) + (rotate_half(q_rot) * sin)
+        mul_6: "f32[1, 4, 8, 64]" = torch.ops.aten.mul.Tensor(slice_9, unsqueeze_1);  unsqueeze_1 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/rotary_emb.py:80 in rotate_half, code: return torch.cat((-x2, x1), dim=-1)
+        slice_13: "f32[1, 4, 8, 32]" = torch.ops.aten.slice.Tensor(mul_6, 3, 0, 32)
+        slice_14: "f32[1, 4, 8, 32]" = torch.ops.aten.slice.Tensor(mul_6, 3, 32, 64);  mul_6 = None
+        neg_3: "f32[1, 4, 8, 32]" = torch.ops.aten.neg.default(slice_13);  slice_13 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/rotary_emb.py:79 in rotate_half, code: x2 = x[..., x.shape[-1] // 2 :]
+        slice_backward_2: "f32[1, 4, 8, 64]" = torch.ops.aten.slice_backward.default(neg_3, [1, 4, 8, 64], 3, 32, 9223372036854775807, 1);  neg_3 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/rotary_emb.py:78 in rotate_half, code: x1 = x[..., : x.shape[-1] // 2]
+        slice_backward_3: "f32[1, 4, 8, 64]" = torch.ops.aten.slice_backward.default(slice_14, [1, 4, 8, 64], 3, 0, 32, 1);  slice_14 = None
+        add_4: "f32[1, 4, 8, 64]" = torch.ops.aten.add.Tensor(slice_backward_2, slice_backward_3);  slice_backward_2 = slice_backward_3 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/rotary_emb.py:112 in apply_rotary_pos_emb, code: q_embed = (q_rot * cos) + (rotate_half(q_rot) * sin)
+        mul_7: "f32[1, 4, 8, 64]" = torch.ops.aten.mul.Tensor(slice_9, unsqueeze);  slice_9 = unsqueeze = None
+        add_5: "f32[1, 4, 8, 64]" = torch.ops.aten.add.Tensor(add_4, mul_7);  add_4 = mul_7 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/rotary_emb.py:109 in apply_rotary_pos_emb, code: k_rot, k_pass = k[..., :rotary_dim], k[..., rotary_dim:]
+        slice_backward_4: "f32[1, 2, 8, 64]" = torch.ops.aten.slice_backward.default(slice_8, [1, 2, 8, 64], 3, 64, 9223372036854775807, 1);  slice_8 = None
+        add_6: "f32[1, 2, 8, 64]" = torch.ops.aten.add.Tensor(slice_backward_4, add_3);  slice_backward_4 = add_3 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/rotary_emb.py:108 in apply_rotary_pos_emb, code: q_rot, q_pass = q[..., :rotary_dim], q[..., rotary_dim:]
+        slice_backward_5: "f32[1, 4, 8, 64]" = torch.ops.aten.slice_backward.default(slice_10, [1, 4, 8, 64], 3, 64, 9223372036854775807, 1);  slice_10 = None
+        add_7: "f32[1, 4, 8, 64]" = torch.ops.aten.add.Tensor(slice_backward_5, add_5);  slice_backward_5 = add_5 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/attn.py:597 in forward, code: value_states = value_states.transpose(1, 2)
+        transpose_9: "f32[1, 8, 2, 64]" = torch.ops.aten.transpose.int(transpose_6, 1, 2);  transpose_6 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/attn.py:596 in forward, code: key_states = key_states.transpose(1, 2)
+        transpose_10: "f32[1, 8, 2, 64]" = torch.ops.aten.transpose.int(add_6, 1, 2);  add_6 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/attn.py:595 in forward, code: query_states = query_states.transpose(1, 2)
+        transpose_11: "f32[1, 8, 4, 64]" = torch.ops.aten.transpose.int(add_7, 1, 2);  add_7 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/attn.py:589 in forward, code: value_states = value_states.view(hidden_shape)
+        view_11: "f32[1, 8, 128]" = torch.ops.aten.view.default(transpose_9, [1, 8, 128]);  transpose_9 = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/attn.py:588 in forward, code: key_states = key_states.view(hidden_shape)
+        clone: "f32[1, 8, 2, 64]" = torch.ops.aten.clone.default(transpose_10, memory_format = torch.contiguous_format);  transpose_10 = None
+        _unsafe_view_4: "f32[1, 8, 128]" = torch.ops.aten._unsafe_view.default(clone, [1, 8, 128]);  clone = None
+
+        # Backward of forward node: File: src/prime_rl/trainer/models/layers/attn.py:587 in forward, code: query_states = query_states.view(hidden_shape)
+        clone_1: "f32[1, 8, 4, 64]" = torch.ops.aten.clone.default(transpose_11, memory_format = torch.contiguous_format);  transpose_11 = None
+        _unsafe_view_5: "f32[1, 8, 256]" = torch.ops.aten._unsafe_view.default(clone_1, [1, 8, 256]);  clone_1 = None
+
+        # Backward of forward node: File: site-packages/torch/nn/modules/linear.py:134 in forward, code: return F.linear(input, self.weight, self.bias)
+        view_12: "f32[8, 128]" = torch.ops.aten.view.default(view_11, [8, 128]);  view_11 = None
+        t_8: "f32[128, 8]" = torch.ops.aten.t.default(view_12)
+        mm_6: "f32[128, 256]" = torch.ops.aten.mm.default(t_8, view_2);  t_8 = view_2 = None
+        t_9: "f32[256, 128]" = torch.ops.aten.t.default(mm_6);  mm_6 = None
+        t_10: "f32[128, 256]" = torch.ops.aten.t.default(t_2);  t_2 = None
+        mm_7: "f32[8, 256]" = torch.ops.aten.mm.default(view_12, t_10);  view_12 = t_10 = None
+        view_13: "f32[1, 8, 256]" = torch.ops.aten.view.default(mm_7, [1, 8, 256]);  mm_7 = None
+        t_11: "f32[128, 256]" = torch.ops.aten.t.default(t_9);  t_9 = None
+        view_14: "f32[8, 128]" = torch.ops.aten.view.default(_unsafe_view_4, [8, 128]);  _unsafe_view_4 = None
+        t_12: "f32[128, 8]" = torch.ops.aten.t.default(view_14)
+        mm_8: "f32[128, 256]" = torch.ops.aten.mm.default(t_12, view_1);  t_12 = view_1 = None
+        t_13: "f32[256, 128]" = torch.ops.aten.t.default(mm_8);  mm_8 = None
+        t_14: "f32[128, 256]" = torch.ops.aten.t.default(t_1);  t_1 = None
+        mm_9: "f32[8, 256]" = torch.ops.aten.mm.default(view_14, t_14);  view_14 = t_14 = None
+        view_15: "f32[1, 8, 256]" = torch.ops.aten.view.default(mm_9, [1, 8, 256]);  mm_9 = None
+        add_8: "f32[1, 8, 256]" = torch.ops.aten.add.Tensor(view_13, view_15);  view_13 = view_15 = None
+        t_15: "f32[128, 256]" = torch.ops.aten.t.default(t_13);  t_13 = None
+        view_16: "f32[8, 256]" = torch.ops.aten.view.default(_unsafe_view_5, [8, 256]);  _unsafe_view_5 = None
+        t_16: "f32[256, 8]" = torch.ops.aten.t.default(view_16)
+        mm_10: "f32[256, 256]" = torch.ops.aten.mm.default(t_16, view);  t_16 = view = None
+        t_17: "f32[256, 256]" = torch.ops.aten.t.default(mm_10);  mm_10 = None
+        t_18: "f32[256, 256]" = torch.ops.aten.t.default(t);  t = None
+        mm_11: "f32[8, 256]" = torch.ops.aten.mm.default(view_16, t_18);  view_16 = t_18 = None
+        view_17: "f32[1, 8, 256]" = torch.ops.aten.view.default(mm_11, [1, 8, 256]);  mm_11 = None
+        add_9: "f32[1, 8, 256]" = torch.ops.aten.add.Tensor(add_8, view_17);  add_8 = view_17 = None
+        t_19: "f32[256, 256]" = torch.ops.aten.t.default(t_17);  t_17 = None
+        return (add_9, t_19, t_15, t_11, None, None, None, t_7)
+
