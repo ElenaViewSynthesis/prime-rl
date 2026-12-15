@@ -11,6 +11,8 @@ Personal notes and scripts; this branch (`exp/fx-graph-inspection`) is not meant
 | `standin_flash_attn.py` | fp32 CPU stand-ins for the FA2/FA3/FA4 libraries, so the captured graph can run on a machine without a GPU. |
 | `captures/fx_fix_branch.txt` | The captured graphs on the fix branch. |
 | `captures/fx_main_8718eba82.txt` | The same capture on upstream `main` at `8718eba82`, before the fix. |
+| `render_assets.py` | Renders the captures and the recompile demos as PNG screenshots into `assets/dynamo_graphs/`. |
+| `assets/dynamo_graphs/*.png` | The screenshots; see [Screenshots](#screenshots). |
 
 ```bash
 python experiments/fx_graph/show_fx.py                                     # CPU, stand-in kernels
@@ -19,9 +21,49 @@ python experiments/fx_graph/show_fx.py --recompile-demo                    # gua
 python experiments/fx_graph/show_fx.py --recompile-demo --specialize-float # the same, floats kept constant
 python experiments/fx_graph/show_fx.py --cuda                              # real FA4 on an SM90/SM100 GPU
 python experiments/fx_graph/show_fx.py --checkout /path/to/other/prime-rl  # e.g. main, to compare
+python experiments/fx_graph/render_assets.py                               # regenerate the screenshots
 ```
 
-On CPU it needs only torch (plus transformers and jaxtyping, which prime-rl's imports pull in).
+On CPU `show_fx.py` needs only torch (plus transformers and jaxtyping, which prime-rl's imports pull in).
+`render_assets.py` also needs Pygments and Pillow.
+
+## Screenshots
+
+`render_assets.py` makes these from `captures/` and from live runs of `show_fx.py --recompile-demo`. For
+readability it drops FX's `; a = b = None` deletion markers and its `# File:` source comments, wraps long lines, and
+makes every path repo-relative. Highlighted lines are the attention nodes, the failed guard, and the result each demo
+turns on.
+
+**1. Dynamo FX graph, fix branch.** The whole `FlashAttention` layer as one graph: q/k/v projections, head split,
+inlined RoPE, the attention custom op with `softmax_scale = 0.125`, head merge, `o_proj`.
+
+![Dynamo FX graph, fix branch](assets/dynamo_graphs/01_dynamo_fx_graph_fix_branch.png)
+
+**2. Dynamo FX graph, upstream `main`.** Identical except for the attention node, which passes `None` as the scale.
+
+![Dynamo FX graph, main](assets/dynamo_graphs/02_dynamo_fx_graph_main.png)
+
+**3. AOTAutograd forward graph.** The same layer lowered to ATen ops; the attention op keeps `0.125`.
+
+![AOTAutograd forward graph](assets/dynamo_graphs/03_aot_forward_graph_fix_branch.png)
+
+**4. AOTAutograd backward graph.** The generated backward. The attention backward op gets the same `0.125`, so the
+kernel recomputes the probabilities at the scale the forward used.
+
+![AOTAutograd backward graph](assets/dynamo_graphs/04_aot_backward_graph_fix_branch.png)
+
+**5. `main` vs the fix branch.** Every code line that differs across the three graphs: only the scale argument.
+
+![Attention nodes, main vs fix](assets/dynamo_graphs/05_attention_nodes_main_vs_fix.png)
+
+**6. Recompile demo, Dynamo defaults.** Layer 2 reuses layer 1's graph. Layer 3 fails the guard `self.scaling ==
+0.125`, and the recompile turns the float into a `SymFloat`, which the custom op rejects.
+
+![Recompile demo, SymFloat failure](assets/dynamo_graphs/06_recompile_demo_symfloat_failure.png)
+
+**7. Recompile demo, `specialize_float=True`.** The same guard failure now compiles a second graph: 2 graphs, 0 breaks.
+
+![Recompile demo, specialize_float](assets/dynamo_graphs/07_recompile_demo_specialize_float.png)
 
 ## The pipeline: Dynamo, AOTAutograd, Inductor
 
